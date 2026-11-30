@@ -1745,6 +1745,101 @@ vtFishes: { //Checklist of Vermont Fishes
     ]
   }
 },
+vtHerps: { //Checklist of Vermont Reptiles and Amphibians
+  atlasPlace: 'Vermont Reptiles and Amphibians',
+  atlasName: 'VT Herps',
+  atlasAbbrev: 'VH', //very short abbreviation for eg. stats above phenology charts
+  atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
+  helpDeskUrl: helpDeskUrl,
+  helpWidgetId: 62000000631,
+  thisUrl: thisUrl,
+  hostUrl: hostUrl,
+  homeUrl: homeUrl,
+  exploreUrl: exploreUrl,
+  resultsUrl: resultsUrl,
+  profileUrl: profileUrl,
+  literatUrl: literatUrl,
+  publishUrl: publishUrl,
+  gbifPortal: false,
+  inatProject: 'inaturalist-vermont',
+  inatPlaceId: 47, //this used to query iNat observers
+  gbifApi: gbifApi,
+  gadmGid: 'USA.46_1', //leave blank if N/A
+  speciesDatasetKey: 'e93bfa77-2120-454e-b9ec-2d329b94e4c3',
+  speciesFilter: 'datasetKey=e93bfa77-2120-454e-b9ec-2d329b94e4c3',
+  publishingOrgKey: false,
+  literatureFilters: [],
+  occurrenceFilter: 'gadm_gid=USA.46_1', //leave blank if scope is world - this is used in speciesExplorer for each taxonKey - it can be geographic limit or a publishingOrg
+  columns: columns,
+  columNames: columNames,
+  drillRanks: drillRanks,
+  downloadOccurrenceCounts: 1,
+  conservationStatusName: 'taxonSrank',
+  mapSettings: {
+    lat: 43.858297,
+    lng: -72.446594,
+    zoom: 7.75
+  },
+  rootRank: 'CLASS', //the starting view in the species explorer. Checklist classes are Amphibia and Reptilia.
+  rootPredicate: { //constrains views of occurrences in GBIF data widget
+    //GBIF backbone has no class Reptilia (only empty synonym stubs) - Testudines and Squamata are classes under Chordata - so reptiles are listed by those.
+    type: 'or', //currently the only supported type
+    predicates: [
+      {
+        "type": "and",
+        "predicates": [
+          {
+            "type": "equals",
+            "key": "gadmGid",
+            "value": "USA.46_1"
+          },
+          {
+            "type": "in",
+            "key": "taxonKey",
+            "values": [
+              "131", //Class~Amphibia
+              "11418114", //Class~Testudines (GBIF backbone has no class Reptilia)
+              "11592253" //Class~Squamata
+            ]
+          }
+        ]
+      },
+      {
+        "type": "and",
+        "predicates": [
+          {
+            "type": "equals",
+            "key": "country",
+            "value": "US"
+          },
+          {
+            "type": "in",
+            "key": "stateProvince", // state province is a free text field, but this is a good start I would think
+            "values": [
+              "Vermont",
+              "vermont",
+              "Vermont (state)"
+            ]
+          },
+          {
+            "type": "equals",
+            "key": "hasCoordinate",
+            "value": false
+          },
+          {
+            "type": "in",
+            "key": "taxonKey",
+            "values": [
+              "131", //Class~Amphibia
+              "11418114", //Class~Testudines (GBIF backbone has no class Reptilia)
+              "11592253" //Class~Squamata
+            ]
+          }
+        ]
+      }
+    ]
+  }
+},
 cSWGBees: { //Checklist of cSWG SGCN Bees
   atlasPlace: 'cSWG SGCN Bees',
   atlasName: 'cSWG Bees',
