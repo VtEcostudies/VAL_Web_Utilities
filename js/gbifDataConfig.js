@@ -523,6 +523,9 @@ const config = {
     drillRanks: drillRanks,
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
+    natureServeSubnation: 'VT',
+    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -620,6 +623,9 @@ const config = {
     drillRanks: drillRanks,
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
+    natureServeSubnation: 'VT',
+    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -713,6 +719,9 @@ const config = {
     drillRanks: drillRanks,
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
+    natureServeSubnation: 'VT',
+    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -818,6 +827,9 @@ const config = {
     drillRanks: drillRanks,
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
+    natureServeSubnation: 'VT',
+    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -1014,6 +1026,9 @@ vtLadyBeetles: { //Checklist of Vermont Lady Beetles
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1104,6 +1119,9 @@ vtPlants: {
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1194,6 +1212,9 @@ vtOrthoptera: { //Checklist of Vermont Orthoptera
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1284,6 +1305,9 @@ vtOdonata: { //Checklist of Vermont Odonata
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1374,6 +1398,9 @@ vtBryophytes: { //Checklist of Vermont Bryophytes
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1468,6 +1495,9 @@ vtVascularPlants: { //Checklist of Vermont Vascular Plants
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1558,6 +1588,9 @@ vtBirds: { //Checklist of Vermont Birds
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1648,6 +1681,9 @@ vtFishes: { //Checklist of Vermont Fishes
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1775,6 +1811,9 @@ vtHerps: { //Checklist of Vermont Reptiles and Amphibians
   drillRanks: drillRanks,
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
+  natureServeSubnation: 'VT',
+  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
+  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
