@@ -145,7 +145,6 @@ const config = {
     atlasAbbrev: 'VAL',
     atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
     helpDeskUrl: helpDeskUrl,
-    helpWidgetId: 62000000631,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -246,7 +245,6 @@ const config = {
     atlasAbbrev: 'MVAL',
     atlasAdmin: 'MA', //the administrative governing region that sets regional species listing
     helpDeskUrl: false,
-    helpWidgetId: false,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -327,7 +325,6 @@ const config = {
     atlasAbbrev: 'FMA',
     atlasAdmin: 'IL', //the administrative governing region that sets regional species listing
     helpDeskUrl: false,
-    helpWidgetId: false,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -376,7 +373,6 @@ const config = {
     atlasAbbrev: 'eBA',
     atlasAdmin: false, //the administrative governing region that sets regional species listing
     helpDeskUrl: false,
-    helpWidgetId: false,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -426,7 +422,6 @@ const config = {
     atlasAbbrev: 'eBW',
     atlasAdmin: false, //the administrative governing region that sets regional species listing
     helpDeskUrl: false,
-    helpWidgetId: false,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -500,7 +495,6 @@ const config = {
     atlasAbbrev: 'VAL',
     atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
     helpDeskUrl: helpDeskUrl,
-    helpWidgetId: 62000000631,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -600,7 +594,6 @@ const config = {
     atlasAbbrev: 'VAL',
     atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
     helpDeskUrl: helpDeskUrl,
-    helpWidgetId: 62000000631,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -695,7 +688,6 @@ const config = {
     atlasAbbrev: 'VAL',
     atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
     helpDeskUrl: helpDeskUrl,
-    helpWidgetId: 62000000631,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -803,7 +795,6 @@ const config = {
     atlasAbbrev: 'VAL',
     atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
     helpDeskUrl: helpDeskUrl,
-    helpWidgetId: 62000000631,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -908,7 +899,6 @@ const config = {
     atlasAbbrev: 'USB',
     atlasAdmin: 'US', //the administrative governing region that sets regional species listing
     helpDeskUrl: false,
-    helpWidgetId: false,
     thisUrl: thisUrl,
     hostUrl: hostUrl,
     homeUrl: homeUrl,
@@ -1002,7 +992,6 @@ vtLadyBeetles: { //Checklist of Vermont Lady Beetles
   atlasAbbrev: 'VAL',
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1095,7 +1084,6 @@ vtPlants: {
   atlasAbbrev: 'VAL',
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1188,7 +1176,6 @@ vtOrthoptera: { //Checklist of Vermont Orthoptera
   atlasAbbrev: 'VAL', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1281,7 +1268,6 @@ vtOdonata: { //Checklist of Vermont Odonata
   atlasAbbrev: 'VAL', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1374,7 +1360,6 @@ vtBryophytes: { //Checklist of Vermont Bryophytes
   atlasAbbrev: 'VAL', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1471,7 +1456,6 @@ vtVascularPlants: { //Checklist of Vermont Vascular Plants
   atlasAbbrev: 'VVP', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1564,7 +1548,6 @@ vtBirds: { //Checklist of Vermont Birds
   atlasAbbrev: 'VB', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1657,7 +1640,6 @@ vtFishes: { //Checklist of Vermont Fishes
   atlasAbbrev: 'VF', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1787,7 +1769,6 @@ vtHerps: { //Checklist of Vermont Reptiles and Amphibians
   atlasAbbrev: 'VH', //very short abbreviation for eg. stats above phenology charts
   atlasAdmin: 'VT', //the administrative governing region that sets regional species listing
   helpDeskUrl: helpDeskUrl,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
@@ -1885,7 +1866,6 @@ cSWGBees: { //Checklist of cSWG SGCN Bees
   atlasAbbrev: 'cSWG',
   atlasAdmin: ['CA','WA','TX','VT'], //the administrative governing region(s) that set regional species listing
   helpDeskUrl: false,
-  helpWidgetId: 62000000631,
   thisUrl: thisUrl,
   hostUrl: hostUrl,
   homeUrl: homeUrl,
