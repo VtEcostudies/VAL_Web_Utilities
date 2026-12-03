@@ -54,6 +54,30 @@ export var siteName = await getSite(thisUrl);
 
 const gbifApi = "https://api.gbif.org/v1";
 const hostUrl = thisUrl.host;
+/*
+  Where the VAL web apps are served from, and the names of their folders (and of other folders served beside them). Build every URL to a VAL file (data lists,
+  region data, ...) from these, never from a hard-coded host or path, so the code works on every server:
+  AWS (vtatlasoflife.org, staging), WP Engine pages (which load these modules from AWS), localhost and others.
+
+  appServerUrl is the folder holding the app folders - the JS counterpart of get_val_server_name() in the
+  WordPress theme. It is the URL this module was loaded from, up to the first app folder in its path, eg.
+    https://vtatlasoflife.org/VAL_Data_Explorers/VAL_Web_Utilities/js/gbifDataConfig.js => https://vtatlasoflife.org/
+  Each server must serve the app folders side by side under it, as vtatlasoflife.org does. A localhost dev server
+  does that when run from the folder holding them (VAL_Data_Explorers/python_server.sh).
+*/
+const appPaths = {
+  dataExplorers: 'VAL_Data_Explorers',
+  speciesPage: 'VAL_Species_Page',
+  webUtilities: 'VAL_Web_Utilities',
+  leaflet: 'leaflet', //map layers, eg. geojson/Polygon_VT_Town_Boundaries.geojson
+  speciesProfiles: 'species_profiles' //species distribution maps (distribution-png/)
+};
+const moduleUrl = new URL(import.meta.url);
+const appRoot = moduleUrl.pathname.match(new RegExp(`^(.*?/)(?:${Object.values(appPaths).join('|')})/`));
+const appServerUrl = `${moduleUrl.origin}${appRoot ? appRoot[1] : '/'}`;
+const appUrls = Object.fromEntries(Object.entries(appPaths).map(([app, path]) => [app, `${appServerUrl}${path}/`]));
+const listsUrl = `${appUrls.dataExplorers}data/`; //T&E and SGCN list CSVs (tneListPath, sgcnListPath)
+console.log('gbifDataConfig=>appServerUrl', appServerUrl, appUrls);
 const urlPath = thisUrl.pathname;
 var urlRouts = urlPath.split('/'); //path contains route and file without host
 console.log('gbifDataConfig=>urlRouts', urlRouts)
@@ -138,6 +162,22 @@ const columNames = {
 const drillRanks = ['GENUS','SPECIES','SUBSPECIES','VARIETY','FORM']; //ranks that always drill down for occurrence counts. Any rank also drills when GBIF has no match or no records for it - see getDrillSubTaxonKeys in gbifOccFacetCounts.js
 const ranksPage = 'https://help.natureserve.org/biotics/content/record_management/Element_Files/Element_Tracking/ETRACK_Definitions_of_Heritage_Conservation_Status_Ranks.htm';
 const helpDeskUrl = 'https://val.vtecostudies.org/help/';
+/*
+  Range by Region tab on the species profile (VAL_Species_Page/js/gbifBioRegions.js). A site's regionMap gives
+  the URL of the module holding its regions - for each, the outline GBIF counts records in and the
+  outline drawn on the map - and labels for the tab. A site without a regionMap has no Range by Region tab.
+*/
+const vtRegionMap = {
+  data: `${appUrls.speciesPage}js/vtBioRegionsData.js`, //Vermont's nine ANR biophysical regions, built by scripts/build_vt_bioregions.py
+  title: 'Vermont biophysical regions'
+};
+//The Martha's Vineyard Atlas's outline: its occurrence scope, and its one Range by Region region.
+//scripts/build_mval_regions.py reads it from here, so rerun that script when this changes.
+const mvalPolygon = 'POLYGON((-70.88803 41.35236,-70.82729 41.20741,-70.69115 41.31884,-70.4219 41.3302,-70.41887 41.41874,-70.59434 41.51395,-70.88803 41.35236))';
+const mvalRegionMap = {
+  data: `${appUrls.speciesPage}js/mvalRegionsData.js`, //Martha's Vineyard, built by scripts/build_mval_regions.py
+  title: "Martha's Vineyard"
+};
 const config = {
   val: { //Vermont Atlas of Life
     atlasPlace: 'Vermont',
@@ -158,6 +198,7 @@ const config = {
     inatPlaceId: 47,
     gbifApi: gbifApi,
     gadmGid: 'USA.46_1', //'Vermont' GADM administrative bounding region
+    regionMap: vtRegionMap, //Range by Region tab on the species profile
     speciesDatasetKey: '0b1735ff-6a66-454b-8686-cae1cbc732a2',
     speciesFilter: 'datasetKey=0b1735ff-6a66-454b-8686-cae1cbc732a2', //this replaces the above in speciesSearch so it can be something else
     publishingOrgKey: 'b6d09100-919d-4026-b35b-22be3dae7156', //VCE key
@@ -169,12 +210,9 @@ const config = {
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
     natureServeSubnation: 'VT',
-    // NOTE: absolute URL is required so that WordPress deployments (val.vtecostudies.org)
-    // can fetch these CSVs hosted alongside VAL_Data_Explorers on vtatlasoflife.org.
-    // Relative paths resolve against the current document URL, which breaks on WP page routes.
-    // Until config.js can derive the host per environment (prod vs staging), this is hard-coded.
-    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv',
-    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+    // T&E and SGCN lists: see listsUrl above for where they are fetched from.
+    tneListPath: `${listsUrl}tne_vt.csv`,
+    sgcnListPath: `${listsUrl}sgcn_vt.csv`,
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -258,17 +296,24 @@ const config = {
     inatPlaceId: 142435,
     gbifApi: gbifApi,
     gadmGid: 'USA.22.4_1', //'Dukes County, MA' GADM administrative bounding region
+    regionMap: mvalRegionMap, //Range by Region tab on the species profile
     speciesDatasetKey: '298a29ef-a66a-4330-93a1-ea59482e25d9', //Martha's Vineyard Regional Species List Dataset Key
     speciesFilter: 'datasetKey=298a29ef-a66a-4330-93a1-ea59482e25d9', //this replaces the above in speciesSearch
     publishingOrgKey: false, //MVAL is not a GBIF Publisher. Yet.
     occurrenceDatasetKey: '', //New idea from eButterfly config NOT implemented yet
-    occurrenceFilter: 'geometry=POLYGON((-70.88803 41.35236,-70.82729 41.20741,-70.69115 41.31884,-70.4219 41.3302,-70.41887 41.41874,-70.59434 41.51395,-70.88803 41.35236))',
+    occurrenceFilter: `geometry=${mvalPolygon}`,
     columns: columns,
     columNames: columNames,
     drillRanks: drillRanks,
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'statusMVAL',
     natureServeSubnation: 'MA',
+    //Massachusetts T&E (MESA list: E, T, SC) and SGCN, both from MassWildlife's 2025 State Wildlife Action Plan
+    //SGCN list, built by VAL_Data_Explorers/scripts/build_ma_lists.py. See listsUrl above.
+    //sgcnListColumn is the SGCN column the profile shows.
+    tneListPath: `${listsUrl}tne_ma.csv`,
+    sgcnListPath: `${listsUrl}sgcn_ma.csv`,
+    sgcnListColumn: 'MA_SGCN',
     mapSettings: {
       lat: 41.4,
       lng: -70.6,
@@ -309,7 +354,7 @@ const config = {
               "type": "within"
               //GBIF data-widgets use "key", "value"
               ,"key": "geometry"
-              ,"value": "POLYGON((-70.88803 41.35236,-70.82729 41.20741,-70.69115 41.31884,-70.4219 41.3302,-70.41887 41.41874,-70.59434 41.51395,-70.88803 41.35236))"
+              ,"value": mvalPolygon
               //GBIF v1 API uses just "geometry", but don't add it here - it crashes the gbif-data-widget. Handled in 
               //,"geometry": "POLYGON((-70.88803 41.35236,-70.82729 41.20741,-70.69115 41.31884,-70.4219 41.3302,-70.41887 41.41874,-70.59434 41.51395,-70.88803 41.35236))"
             }
@@ -508,6 +553,7 @@ const config = {
     inatPlaceId: 47,
     gbifApi: gbifApi,
     gadmGid: 'USA.46_1', //leave blank if N/A
+    regionMap: vtRegionMap, //Range by Region tab on the species profile
     speciesDatasetKey: '73eb16f0-4b06-4347-8069-459bc2d96ddb', //Species Dataset Key
     speciesFilter: 'datasetKey=73eb16f0-4b06-4347-8069-459bc2d96ddb', //Filter to use for species
     publishingOrgKey: false,
@@ -518,8 +564,8 @@ const config = {
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
     natureServeSubnation: 'VT',
-    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+    tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+    sgcnListPath: `${listsUrl}sgcn_vt.csv`,
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -607,6 +653,7 @@ const config = {
     inatPlaceId: 47,
     gbifApi: gbifApi,
     gadmGid: 'USA.46_1', //leave blank if N/A
+    regionMap: vtRegionMap, //Range by Region tab on the species profile
     speciesDatasetKey: 'f2faaa4c-74e9-457a-8265-06ef5cc73626', //Species Dataset Key
     speciesFilter: 'datasetKey=f2faaa4c-74e9-457a-8265-06ef5cc73626', //Filter to use for species
     publishingOrgKey: false,
@@ -617,8 +664,8 @@ const config = {
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
     natureServeSubnation: 'VT',
-    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+    tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+    sgcnListPath: `${listsUrl}sgcn_vt.csv`,
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -701,6 +748,7 @@ const config = {
     inatPlaceId: 47,
     gbifApi: gbifApi,
     gadmGid: 'USA.46_1', //leave blank if N/A
+    regionMap: vtRegionMap, //Range by Region tab on the species profile
     speciesDatasetKey: '440956b7-3d27-4b6c-89a0-426aa9524ef3', //Species Dataset Key
     speciesFilter: 'datasetKey=440956b7-3d27-4b6c-89a0-426aa9524ef3', //'higherTaxonKey=160776583&higherTaxonKey=160780279',
     publishingOrgKey: false,
@@ -712,8 +760,8 @@ const config = {
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
     natureServeSubnation: 'VT',
-    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+    tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+    sgcnListPath: `${listsUrl}sgcn_vt.csv`,
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -808,6 +856,7 @@ const config = {
     inatPlaceId: 47, //this used to query iNat observers
     gbifApi: gbifApi,
     gadmGid: 'USA.46_1', //leave blank if N/A
+    regionMap: vtRegionMap, //Range by Region tab on the species profile
     speciesDatasetKey: '950853df-adf7-4c5a-b955-266bb6a194df',
     speciesFilter: 'datasetKey=950853df-adf7-4c5a-b955-266bb6a194df',
     publishingOrgKey: false,
@@ -819,8 +868,8 @@ const config = {
     downloadOccurrenceCounts: 1,
     conservationStatusName: 'taxonSrank',
     natureServeSubnation: 'VT',
-    tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-    sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+    tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+    sgcnListPath: `${listsUrl}sgcn_vt.csv`,
     mapSettings: {
       lat: 43.858297,
       lng: -72.446594,
@@ -1005,6 +1054,7 @@ vtLadyBeetles: { //Checklist of Vermont Lady Beetles
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: '97297349-0864-4e3a-b6e1-1a80a0594e00',
   speciesFilter: 'datasetKey=97297349-0864-4e3a-b6e1-1a80a0594e00',
   publishingOrgKey: false,
@@ -1016,8 +1066,8 @@ vtLadyBeetles: { //Checklist of Vermont Lady Beetles
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1097,6 +1147,7 @@ vtPlants: {
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: 'cdfc1cef-177b-45a0-8ba6-c686cadae556',
   speciesFilter: 'datasetKey=cdfc1cef-177b-45a0-8ba6-c686cadae556',
   publishingOrgKey: false,
@@ -1108,8 +1159,8 @@ vtPlants: {
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1189,6 +1240,7 @@ vtOrthoptera: { //Checklist of Vermont Orthoptera
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: '92d38ab4-155e-4efc-977f-f5a64af82c32',
   speciesFilter: 'datasetKey=92d38ab4-155e-4efc-977f-f5a64af82c32',
   publishingOrgKey: false,
@@ -1200,8 +1252,8 @@ vtOrthoptera: { //Checklist of Vermont Orthoptera
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1281,6 +1333,7 @@ vtOdonata: { //Checklist of Vermont Odonata
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: '14830966-e6d4-4026-ba28-572ece9c0f76',
   speciesFilter: 'datasetKey=14830966-e6d4-4026-ba28-572ece9c0f76',
   publishingOrgKey: false,
@@ -1292,8 +1345,8 @@ vtOdonata: { //Checklist of Vermont Odonata
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1373,6 +1426,7 @@ vtBryophytes: { //Checklist of Vermont Bryophytes
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: '7e5e48cb-3593-4dc8-9d51-1ff0910ec35b',
   speciesFilter: 'datasetKey=7e5e48cb-3593-4dc8-9d51-1ff0910ec35b',
   publishingOrgKey: false,
@@ -1384,8 +1438,8 @@ vtBryophytes: { //Checklist of Vermont Bryophytes
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1469,6 +1523,7 @@ vtVascularPlants: { //Checklist of Vermont Vascular Plants
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: 'aec49038-a557-4ba3-9142-6670c5fd2af3',
   speciesFilter: 'datasetKey=aec49038-a557-4ba3-9142-6670c5fd2af3',
   publishingOrgKey: false,
@@ -1480,8 +1535,8 @@ vtVascularPlants: { //Checklist of Vermont Vascular Plants
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1561,6 +1616,7 @@ vtBirds: { //Checklist of Vermont Birds
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: 'c8274cca-b3db-4a5f-88ff-c0e184bc681e',
   speciesFilter: 'datasetKey=c8274cca-b3db-4a5f-88ff-c0e184bc681e',
   publishingOrgKey: false,
@@ -1572,8 +1628,8 @@ vtBirds: { //Checklist of Vermont Birds
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1653,6 +1709,7 @@ vtFishes: { //Checklist of Vermont Fishes
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: 'a26b4ca8-8d38-4acc-b0a6-ff5c39d6acc2',
   speciesFilter: 'datasetKey=a26b4ca8-8d38-4acc-b0a6-ff5c39d6acc2',
   publishingOrgKey: false,
@@ -1664,8 +1721,8 @@ vtFishes: { //Checklist of Vermont Fishes
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1782,6 +1839,7 @@ vtHerps: { //Checklist of Vermont Reptiles and Amphibians
   inatPlaceId: 47, //this used to query iNat observers
   gbifApi: gbifApi,
   gadmGid: 'USA.46_1', //leave blank if N/A
+  regionMap: vtRegionMap, //Range by Region tab on the species profile
   speciesDatasetKey: 'e93bfa77-2120-454e-b9ec-2d329b94e4c3',
   speciesFilter: 'datasetKey=e93bfa77-2120-454e-b9ec-2d329b94e4c3',
   publishingOrgKey: false,
@@ -1793,8 +1851,8 @@ vtHerps: { //Checklist of Vermont Reptiles and Amphibians
   downloadOccurrenceCounts: 1,
   conservationStatusName: 'taxonSrank',
   natureServeSubnation: 'VT',
-  tneListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/tne_vt.csv', //absolute URL required - see note in val config
-  sgcnListPath: 'https://vtatlasoflife.org/VAL_Data_Explorers/data/sgcn_vt.csv',
+  tneListPath: `${listsUrl}tne_vt.csv`, //see listsUrl
+  sgcnListPath: `${listsUrl}sgcn_vt.csv`,
   mapSettings: {
     lat: 43.858297,
     lng: -72.446594,
@@ -1970,6 +2028,9 @@ cSWGBees: { //Checklist of cSWG SGCN Bees
 export let dataConfig = config[siteName];
 if (dataConfig) {dataConfig.ranksPage = ranksPage;} //help reference page for conservation ranks
 export let hostConfig = {
+  appServerUrl: appServerUrl,
+  appPaths: appPaths,
+  appUrls: appUrls,
   parentUrl: parentUrl,
   thisUrl: thisUrl,
   hostUrl: hostUrl,

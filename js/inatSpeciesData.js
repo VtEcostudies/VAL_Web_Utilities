@@ -1,4 +1,5 @@
 import { parseNameToRank, getParentRank, getGbifParentsFromKey } from './fetchGbifSpecies.js';
+import { inatFetchJson } from './inatFetch.js'; //paced, retried and cached: iNat allows ~100 requests a minute
 
 //https://api.inaturalist.org/v1/taxa?q=Acipenser%20fulvescens
 
@@ -35,10 +36,8 @@ export async function getInatSpecies(taxonName=false, taxonRank=false, parentNam
     console.log(`getInatSpecies(${taxonName}, ${taxonRank}, ${parentName}, ${parentRank})`, enc);
 
     try {
-        let res = await fetch(enc);
-        //console.log(`getInatSpecies(${taxonName}) RAW RESULT:`, res);
-        if (res.status < 300) {
-            let json = await res.json();
+        {
+            let json = await inatFetchJson(enc);
             json.query = enc;
             console.log(`getInatSpecies(${taxonName}, ${taxonRank}, ${parentName}, ${parentRank}) JSON RESULT:`, json);
             if (1 == json.results.length) {
@@ -71,9 +70,6 @@ export async function getInatSpecies(taxonName=false, taxonRank=false, parentNam
                     throw {message:`inatSpeciesData=>getInatSpecies: No match found for ${taxonRank} ${taxonName}`};
                 }
             }
-        } else {
-            console.error(`inatSpeciesData=>getInatSpecies(${taxonName}) BAD RESULT:`, res.status);
-            throw res;
         }
     } catch (err) {
         err.query = enc;
@@ -88,7 +84,7 @@ export async function getInatSpecies(taxonName=false, taxonRank=false, parentNam
     have a match.
 */
 export async function findParentNameRank(parentName, parentRank, parent_id, iter=0) {
-    let taxObj = await getInatSpeciesByKey(parent_id);
+    let taxObj = await getInatTaxonNode(parent_id);
 
     if (taxObj.rank.toLowerCase() == parentRank.toLowerCase() && taxObj.name.toLowerCase() == parentName.toLowerCase()) {
         console.log(`FOUND: findParentNameRank(${parentName},${parentRank},${parent_id},${taxObj.name},${taxObj.rank})`, iter);
@@ -102,21 +98,25 @@ export async function findParentNameRank(parentName, parentRank, parent_id, iter
     }
 }
 
+/*
+    Just a taxon's place in iNat's tree - {id, name, rank, parent_id} - for walking up it in findParentNameRank.
+    Cached, unlike getInatSpeciesByKey's full ~70KB answer: a list of birds walks through the same few families.
+*/
+async function getInatTaxonNode(key) {
+    const trim = json => ({results: (json.results || []).map(t => ({id: t.id, name: t.name, rank: t.rank, parent_id: t.parent_id}))});
+    const json = await inatFetchJson(encodeURI(`${inatApi}/${key}`), {trim, name: 'node.'});
+    return json.results[0];
+}
+
 export async function getInatSpeciesByKey(key) {
     let url = `${inatApi}/${key}`;
     let enc = encodeURI(url);
     try {
-        let res = await fetch(enc);
-        if (res.status < 300) {
-            let json = await res.json();
+        {
+            let json = await inatFetchJson(enc, {cache: false}); //paced and retried; too big to cache
             json.query = enc;
             console.log(`getInatSpeciesByKey(${key}) JSON RESULT:`, json);
-            //return Promise.resolve(json);
             return json.results[0]; //we're looking up by a unique key, here. one entry iNat. please.
-        } else {
-            console.error(`inatSpeciesData.js=>getInatSpeciesByKey(${key}) BAD RESULT:`, res.status);
-            //return res;
-            throw(res);
         }
     } catch (err) {
         err.query = enc;
