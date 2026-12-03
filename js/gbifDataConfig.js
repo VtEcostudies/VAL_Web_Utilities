@@ -33,7 +33,7 @@ if (parentUrl) {
     meta URL param ('siteName' passed file->file using file query param)
     http URL param ('siteName' passed document's http URL query param)
 
-    Note that for VAL_Remote_Explorers, localStorage is set in localSiteConfig.js from its own siteConfig.siteName or metaSite siteName.
+    Note that on the WordPress sites (VAL_WordPress_Explorers), sessionStorage is set in localSiteConfig.js from its own siteConfig.siteName or metaSite siteName.
     js/localSiteConfig.js is an optional include file, used to override others to force a siteName for a deployment.
 */
 export async function getSite(httpUrl=thisUrl) {
