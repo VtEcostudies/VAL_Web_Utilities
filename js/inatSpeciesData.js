@@ -67,13 +67,16 @@ export async function getInatSpecies(taxonName=false, taxonRank=false, parentNam
                 if (match.id) {return match;}
                 else {
                     console.log(`inatSpeciesData=>getInatSpecies: No match found for ${taxonRank} ${taxonName}`);
-                    throw {message:`inatSpeciesData=>getInatSpecies: No match found for ${taxonRank} ${taxonName}`};
+                    throw {notFound: true, message:`inatSpeciesData=>getInatSpecies: No match found for ${taxonRank} ${taxonName}`};
                 }
             }
         }
     } catch (err) {
         err.query = enc;
-        console.error(`inatSpeciesData=>getInatSpecies(${taxonName})`, err);
+        //iNat not knowing a name (eg. GBIF kingdoms like Bamfordvirae) is an ordinary answer, not an error. Callers still
+        //get the rejection; only real failures (network, rate limit) are logged as errors.
+        if (err.notFound) {console.log(`inatSpeciesData=>getInatSpecies(${taxonName}) not found`);}
+        else {console.error(`inatSpeciesData=>getInatSpecies(${taxonName})`, err);}
         throw err; //NOTE: you must throw error from async function - effects promise rejection
     }
 }
