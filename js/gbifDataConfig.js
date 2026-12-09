@@ -2025,6 +2025,52 @@ cSWGBees: { //Checklist of cSWG SGCN Bees
 
 } //end of config
 
+/*
+  Sub-atlases: an atlas that shows only some of a parent atlas's taxa, eg. VT Bumble Bees from VT Bees.
+  The parent's species list (its GBIF checklist) stays the only list to maintain - the sub-atlas is the
+  parent's config with its taxonomic scope narrowed in the two places atlases are scoped by taxon:
+
+    listKeys  - keys of the scoping taxa IN THE PARENT'S CHECKLIST. They are added to speciesFilter as
+                higherTaxonKey, which constrains every species search (dashboard counts, species list,
+                explorer, autocomplete). GBIF ORs repeated higherTaxonKeys, so several are a union.
+                Look one up with /species/search?datasetKey=<parent checklist>&q=<name>&rank=<rank>
+    taxonKeys - the same taxa's GBIF BACKBONE keys (the checklist usages' nubKey). They replace the
+                taxonKey predicates in rootPredicate, which scopes every occurrence query (dashboard
+                counts, data widget, maps, charts). A rootPredicate branch with no taxonKey gets one.
+
+  Everything else - geography, lists, columns, map settings - comes from the parent, so it stays in
+  step with it. Pass overrides for what must differ: at least atlasPlace, atlasName and atlasAbbrev
+  (atlasAbbrev names the species list's occurrence-count column).
+  Add the sub-atlas's name to siteNames in VAL_Data_Explorers/js/gbifSiteConfig.js.
+*/
+function subAtlas(parent, {listKeys, taxonKeys}, overrides={}) {
+  const taxa = {type: 'in', key: 'taxonKey', values: taxonKeys.map(String)};
+  const scope = pred => {
+    if ('or' == pred.type.toLowerCase()) {return {...pred, predicates: pred.predicates.map(scope)};}
+    if ('and' == pred.type.toLowerCase()) {return {...pred, predicates: [...pred.predicates.filter(p => 'taxonKey' != p.key), taxa]};}
+    if ('taxonKey' == pred.key) {return taxa;}
+    return {type: 'and', predicates: [pred, taxa]};
+  };
+  return {
+    ...parent,
+    speciesFilter: [parent.speciesFilter, ...listKeys.map(key => `higherTaxonKey=${key}`)].join('&'),
+    rootPredicate: scope(parent.rootPredicate),
+    ...overrides
+  };
+}
+
+config.vtBumbleBees = subAtlas(config.vtBees, {
+    listKeys: [343855700], //Bombus in the VT Bees checklist
+    taxonKeys: [1340278] //Bombus in the GBIF backbone
+  }, {
+    atlasPlace: 'Vermont Bumble Bees',
+    atlasName: 'VT Bumble Bees',
+    atlasAbbrev: 'VBB',
+    literatureFilters: ['Bombus'],
+    rootRank: 'SPECIES' //the starting view in the species explorer. 'SUBGENUS' would start at Bombus's 8 subgenera.
+  }
+);
+
 export let dataConfig = config[siteName];
 if (dataConfig) {dataConfig.ranksPage = ranksPage;} //help reference page for conservation ranks
 export let hostConfig = {

@@ -123,6 +123,7 @@ export async function getGbifParentsFromKey(taxonKey) {
 */
 export async function getGbifSynonymsByHigherTaxonKey(higherTaxonKey, rank=0, fileConfig) {
     let speciesFilter = fileConfig.dataConfig.speciesFilter;
+    speciesFilter = speciesFilter.split('&').filter(ele => !ele.startsWith('higherTaxonKey=')).join('&'); //GBIF ORs repeated higherTaxonKeys - ours, below, is narrower
     let reqHost = gbifApi;
     let reqRoute = "/species/search";
     let reqFilter = `?${speciesFilter}&higherTaxonKey=${higherTaxonKey}`;
