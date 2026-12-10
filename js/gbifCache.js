@@ -23,7 +23,8 @@
     daily or vanish on reload. A reload that forgot the visitor's chosen atlas would be a bug, not
     a refresh.
 */
-const CACHE_VERSION = 2;         //2: drill-down results changed meaning (2026-11), and counts cached by the old drill-down could be wrong
+const CACHE_VERSION = 3;         //2: drill-down results changed meaning (2026-11), and counts cached by the old drill-down could be wrong
+                                 //3: facets cached before paging hold only GBIF's top 1000 buckets (2026-12), so their counts can be wrong
 const TTL_HOURS = 24;             //"daily" - a visitor returning tomorrow refetches, today does not
 const NAMESPACE = 'valCache.';
 const KEY_PREFIX = `${NAMESPACE}${CACHE_VERSION}.`;

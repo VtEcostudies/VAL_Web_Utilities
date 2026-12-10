@@ -33,11 +33,16 @@ export async function occCountForListTaxon(taxon, fileConfig) {
                 has the records. The per-taxon path finds them because it sums the children.
 
                 Measured at 8-11% of rows on the val checklist, so verifying every zero is cheap.
+
+                An uncertain count is the other answer it can get wrong. GBIF pages a facet only so far
+                (see gbifOccQuery.js), so a taxon outside one scope query's reach gets the other queries'
+                records alone: a partial, non-zero count. Those are checked like zeros.
             */
-            if (total) {
+            const partial = (agg.uncertain || []).includes(String(nub));
+            if (total && !partial) {
                 return {total:total, nubKey:nub, keys:[nub], names:[], search:`taxonKey=${nub}`, arrQry:agg.arrQry};
             }
-            console.log(`occCountForListTaxon(${taxon.key}): facet map says zero, confirming per-taxon`);
+            console.log(`occCountForListTaxon(${taxon.key}): facet map says ${partial ? `at least ${total}` : 'zero'}, confirming per-taxon`);
         } else {
             console.log(`occCountForListTaxon(${taxon.key}): facet map unavailable, querying this taxon directly`);
         }

@@ -31,8 +31,10 @@ const gbifApi = "https://api.gbif.org/v1";
     SPECIES, GENUS, FAMILY, ORDER and CLASS in four kingdoms. Only a taxon GBIF cannot match at all
     still needs a per-taxon query, and getNubKey now resolves nearly all of those.
 
-    Cost: one request per root-predicate query for a whole page (~3, about 0.5MB of counts) against
-    roughly 300 for a 100-row page done per taxon. See occCountForListTaxon in gbifOccSimpleCounts.js.
+    Cost: up to 11 facet pages per root-predicate query for a whole page, cached for the day, against
+    roughly 300 requests for a 100-row page done per taxon. GBIF pages a facet to 11,000 keys and no
+    further (see gbifOccQuery.js): Vermont has ~40,000, so the rarest taxa - under ~20 records - are not
+    in the map, and their counts come from the per-taxon path. See occCountForListTaxon in gbifOccSimpleCounts.js.
 */
 export async function getStoredOccCnts(fileConfig, searchTerm='') {
     return getAggOccCounts(fileConfig, searchTerm, 'taxonKey');
@@ -339,7 +341,7 @@ export async function getAggOccCounts(fileConfig, searchTerm='', facet='taxonKey
         facet: facet,                           //'taxonKey' or ['taxonKey'] - both are in use
         facetArgs: facetArgs
     });
-    return {total:res.total, objOcc:res.counts, arrQry:res.queries, missed:res.missed};
+    return {total:res.total, objOcc:res.counts, arrQry:res.queries, missed:res.missed, complete:res.complete, uncertain:res.uncertain};
 }
 
 /*
