@@ -37,6 +37,22 @@ if (parentUrl) {
     Note that on the WordPress sites (VAL_WordPress_Explorers), sessionStorage is set in localSiteConfig.js from its own siteConfig.siteName or metaSite siteName.
     js/localSiteConfig.js is an optional include file, used to override others to force a siteName for a deployment.
 */
+/*
+  A site whose pages may name no siteName gets it from its domain, before the default of VAL. MVAL's species
+  explorer template (VAL_WordPress_Explorers mval/page-species-explorer.php) doesn't load localSiteConfig.js,
+  so a visitor landing on it directly in a new tab got VAL's checklist and Vermont's records (found 2026-12-10).
+  Only the page's own host: document.referrer is also set by an ordinary link, so a VAL page reached from a
+  link on MVAL's site would have become MVAL. MVAL's pages load these modules directly, not in an iframe.
+*/
+const siteHosts = [
+  [/(^|\.)biodiversityworksmv\.org$/, 'mval'], //mval.biodiversityworksmv.org
+  [/^mval(dev|stg)?\.wpengine\.com$/, 'mval'],  //WP Engine environments mval, mvaldev, mvalstg
+];
+function siteFromHost(httpUrl=thisUrl) {
+  const hit = siteHosts.find(([pattern]) => pattern.test(httpUrl.hostname));
+  if (hit) {console.log(`gbifDataConfig=>siteFromHost ${httpUrl.hostname} => siteName`, hit[1]);}
+  return hit ? hit[1] : null;
+}
 export async function getSite(httpUrl=thisUrl) {
   //get URL search params from calling module file - a cool feature called a metaURL
   const metaUrl = new URL(import.meta.url); //lower case '.url' is a property
@@ -47,6 +63,7 @@ export async function getSite(httpUrl=thisUrl) {
   const storSite = await getStoredData('siteName', '', '');
   console.log('gbifDataConfig=>getSite retrieved localStorage siteName', storSite);
   var siteName = httpSite ? httpSite : (metaSite ? metaSite : storSite); //http route param 'siteName' overrides file param 'siteName' overrides localStorage siteName
+  siteName = siteName ? siteName : siteFromHost(httpUrl); //the domain of a site's own pages, eg. MVAL's
   siteName = siteName ? siteName : 'val'; //if none specified, default to VAL
   console.log('gbifDataConfig=>getSite RESULTANT siteName:', siteName);
   return siteName;
