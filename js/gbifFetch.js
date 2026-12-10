@@ -24,7 +24,11 @@
     load-bearing part and this number only sets the pace. 10 measured 300 requests in ~3.9s clean.
 */
 const MAX_CONCURRENT = 10;
-const MAX_RETRIES = 4;     //~0.25s, 0.5s, 1s, 2s (jittered) before giving up
+/*
+    6 retries wait ~0.25s, 0.5s, 1s, 2s, 4s, 8s (jittered, ~16-31s in all) before giving up. 4 (~4-7s) gave up
+    while GBIF's budget was still drained, so counts showed as unavailable that a little more patience gets.
+*/
+const MAX_RETRIES = 6;
 
 let active = 0;
 const waiting = [];

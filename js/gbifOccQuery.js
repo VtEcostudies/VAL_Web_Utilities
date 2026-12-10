@@ -76,7 +76,13 @@ function scopeFromConfig(fileConfig, search, dropScopeTaxa) {
 */
 const FACET_PAGE = 1000;         //GBIF's most buckets per request
 const FACET_MAX_OFFSET = 10000;  //GBIF's largest facetOffset
-const FACET_BATCH = 4;           //pages requested together after the first: a facet that fills one page usually fills several
+/*
+    Pages after the first are fetched one at a time, and year ranges one after another. GBIF's rate limit is
+    a burst budget (see gbifFetch.js), and a page load already fires many queries at once: requesting 4 pages
+    together drained it, so live pages showed counts as unavailable (2026-12-10). Each query's first page still
+    goes out with the others, so a facet that fits one page - most of them - is no slower.
+*/
+const FACET_BATCH = 1;           //pages requested together after the first
 const DATES_PER_YEAR = 400;      //most eventDate buckets one year can produce: 366 days, plus the year-only and range values GBIF also returns
 
 //facet accepts 'taxonKey' or ['taxonKey'] - the explorers pass both - and '' or [] for no facet.
@@ -166,7 +172,8 @@ async function fetchByYear(root, facet, count) {
         if (cur && cur.est + y.est <= FACET_MAX_OFFSET) {cur.to = y.year; cur.est += y.est;}
         else {cur = {from: y.year, to: y.year, est: y.est}; ranges.push(cur);}
     }
-    const parts = await Promise.all(ranges.map(r => fetchPaged(`${root}&year=${r.from},${r.to}`, facet)));
+    const parts = [];
+    for (const r of ranges) {parts.push(await fetchPaged(`${root}&year=${r.from},${r.to}`, facet));} //one range at a time: see FACET_BATCH
     const merged = {};
     for (const part of parts) {
         for (const b of part.buckets) {merged[b.name] = (merged[b.name] ? merged[b.name] : 0) + Number(b.count);}
