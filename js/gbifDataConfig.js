@@ -11,6 +11,7 @@ Define here the views and scope of data available to the
   - as a meta query parameter: import { dataConfig } from '../VAL_Web_Utilities/js/gbifDataConfig.js?siteName=val'
 */
 import { getStoredData } from './storedData.js';
+import { gbifFetchJson } from './gbifFetch.js';
 
 //get URL search params from calling http route address
 const thisUrl = new URL(document.URL);
@@ -2030,10 +2031,13 @@ cSWGBees: { //Checklist of cSWG SGCN Bees
   The parent's species list (its GBIF checklist) stays the only list to maintain - the sub-atlas is the
   parent's config with its taxonomic scope narrowed in the two places atlases are scoped by taxon:
 
-    listKeys  - keys of the scoping taxa IN THE PARENT'S CHECKLIST. They are added to speciesFilter as
-                higherTaxonKey, which constrains every species search (dashboard counts, species list,
-                explorer, autocomplete). GBIF ORs repeated higherTaxonKeys, so several are a union.
-                Look one up with /species/search?datasetKey=<parent checklist>&q=<name>&rank=<rank>
+    listTaxa  - the scoping taxa by name and rank, eg. {name: 'Bombus', rank: 'GENUS'}. Their keys IN THE
+                PARENT'S CHECKLIST are added to speciesFilter as higherTaxonKey, which constrains every
+                species search (dashboard counts, species list, explorer, autocomplete). GBIF ORs repeated
+                higherTaxonKeys, so several are a union. The keys are looked up when the page loads (see
+                resolveListTaxa), not written here: GBIF gives every usage a new key each time the
+                checklist is republished, so a hard-coded key silently matches nothing after the next one
+                (VT Bumble Bees showed 0 species after the 2026-12-10 republish of VT Bees).
     taxonKeys - the same taxa's GBIF BACKBONE keys (the checklist usages' nubKey). They replace the
                 taxonKey predicates in rootPredicate, which scopes every occurrence query (dashboard
                 counts, data widget, maps, charts). A rootPredicate branch with no taxonKey gets one.
@@ -2043,7 +2047,7 @@ cSWGBees: { //Checklist of cSWG SGCN Bees
   (atlasAbbrev names the species list's occurrence-count column).
   Add the sub-atlas's name to siteNames in VAL_Data_Explorers/js/gbifSiteConfig.js.
 */
-function subAtlas(parent, {listKeys, taxonKeys}, overrides={}) {
+function subAtlas(parent, {listTaxa, taxonKeys}, overrides={}) {
   const taxa = {type: 'in', key: 'taxonKey', values: taxonKeys.map(String)};
   const scope = pred => {
     if ('or' == pred.type.toLowerCase()) {return {...pred, predicates: pred.predicates.map(scope)};}
@@ -2053,14 +2057,14 @@ function subAtlas(parent, {listKeys, taxonKeys}, overrides={}) {
   };
   return {
     ...parent,
-    speciesFilter: [parent.speciesFilter, ...listKeys.map(key => `higherTaxonKey=${key}`)].join('&'),
+    listTaxa: listTaxa, //speciesFilter gets their keys in resolveListTaxa
     rootPredicate: scope(parent.rootPredicate),
     ...overrides
   };
 }
 
 config.vtBumbleBees = subAtlas(config.vtBees, {
-    listKeys: [343855700], //Bombus in the VT Bees checklist
+    listTaxa: [{name: 'Bombus', rank: 'GENUS'}], //in the VT Bees checklist
     taxonKeys: [1340278] //Bombus in the GBIF backbone
   }, {
     atlasPlace: 'Vermont Bumble Bees',
@@ -2071,7 +2075,30 @@ config.vtBumbleBees = subAtlas(config.vtBees, {
   }
 );
 
+/*
+  Add a sub-atlas's listTaxa to its speciesFilter as their keys in the parent's checklist: one species
+  search per taxon, on each page load, for the chosen atlas only. Not cached, so a republished checklist
+  is picked up at once. A taxon that can't be resolved (not found, found twice, GBIF unreachable) gets
+  a key GBIF rejects, so species counts show as unavailable instead of as 0 or as the whole parent list.
+*/
+async function resolveListTaxa(cfg) {
+  const keys = await Promise.all(cfg.listTaxa.map(async ({name, rank}) => {
+    const url = `${gbifApi}/species/search?${cfg.speciesFilter}&q=${encodeURIComponent(name)}&rank=${rank}&status=ACCEPTED&limit=100`;
+    try {
+      const hits = ((await gbifFetchJson(url)).results || []).filter(u => u.canonicalName == name && u.rank == rank);
+      if (1 == hits.length) {return hits[0].key;}
+      console.error(`gbifDataConfig=>resolveListTaxa: ${hits.length} accepted ${rank} ${name} in`, url);
+    } catch (err) {
+      console.error(`gbifDataConfig=>resolveListTaxa: could not look up ${rank} ${name}`, url, err);
+    }
+    return `unresolved-${name}`;
+  }));
+  cfg.speciesFilter = [cfg.speciesFilter, ...keys.map(key => `higherTaxonKey=${key}`)].join('&');
+  console.log('gbifDataConfig=>resolveListTaxa speciesFilter:', cfg.speciesFilter);
+}
+
 export let dataConfig = config[siteName];
+if (dataConfig && dataConfig.listTaxa) {await resolveListTaxa(dataConfig);}
 if (dataConfig) {dataConfig.ranksPage = ranksPage;} //help reference page for conservation ranks
 export let hostConfig = {
   appServerUrl: appServerUrl,
