@@ -112,6 +112,10 @@ const nubKeyByListKey = new Map(); //memo of species-list usage key => backbone 
 export async function getNubKey(res) {
     return res.nubKey ? res.nubKey : await matchNubKey(res);
 }
+//Whether getNubKey's answer for this usage is GBIF's (a key, or a real 'no match'), not a failed lookup's null.
+export function nubKeyAnswered(res) {
+    return Boolean(res.nubKey) || nubKeyByListKey.has(res.key);
+}
 
 async function matchNubKey(res) {
     if (nubKeyByListKey.has(res.key)) {return nubKeyByListKey.get(res.key);}
@@ -127,8 +131,20 @@ async function matchNubKey(res) {
             - HIGHERRANK hands back the GENUS key for a species it could not match, so one unmatched
               species would count the whole genus - and count it again for every unmatched sibling.
         */
-        if (mch.usageKey && mch.matchType != 'NONE' && mch.matchType != 'HIGHERRANK') {nub = mch.usageKey;}
-        console.log(`gbifOccFacetCounts=>matchNubKey(${res.key})`, res.scientificName, '| matchType:', mch.matchType, '| confidence:', mch.confidence, '=> nubKey:', nub);
+        /*
+            A third: a match to one of the taxon's own ancestors. The v1 matcher answers a subfamily the backbone
+            lacks with its family (FUZZY: Chironominae => Chironomidae, Apinae => Apidae), and a nominate subgenus
+            with its genus (EXACT: Tipula (Tipula) => Tipula), so the row would count the whole ancestor - 118,078
+            Chironomidae records on the Chironominae row (2026-12-10, vt_species: 44 such taxa). Refused, the taxon
+            drills into its own children instead, and with none in our list (as for those subfamilies) it shows
+            as having no GBIF match rather than a count (see fetchOccSimpleCountByKeyFromGbif). The taxon's own rank is skipped: an ORDER Testudines has
+            order 'Testudines', and the backbone's CLASS Testudines is the same taxon.
+        */
+        const ownRank = (res.rank || '').toLowerCase();
+        const ancestor = ['kingdom','phylum','class','order','family','genus','subgenus']
+            .some(r => r != ownRank && res[r] && res[r] == mch.canonicalName);
+        if (mch.usageKey && mch.matchType != 'NONE' && mch.matchType != 'HIGHERRANK' && !ancestor) {nub = mch.usageKey;}
+        console.log(`gbifOccFacetCounts=>matchNubKey(${res.key})`, res.scientificName, '| matchType:', mch.matchType, '| confidence:', mch.confidence, '=> nubKey:', nub, ancestor ? `(refused: ${mch.canonicalName} is its own ancestor)` : '');
         nubKeyByListKey.set(res.key, nub); //only memoize an answer GBIF actually gave us, never a failed request
     } catch (err) {
         console.log(`gbifOccFacetCounts=>matchNubKey(${res.key}) ERROR:`, res.scientificName, err);

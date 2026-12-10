@@ -1,4 +1,4 @@
-import { getDrillSubTaxonKeys, getNubKey, getStoredOccCnts } from "../../VAL_Web_Utilities/js/gbifOccFacetCounts.js";
+import { getDrillSubTaxonKeys, getNubKey, getStoredOccCnts, nubKeyAnswered } from "../../VAL_Web_Utilities/js/gbifOccFacetCounts.js";
 import { cacheThrough } from "./gbifCache.js";
 import { occQuery } from "./gbifOccQuery.js";
 import { getGbifTaxonKeyFromName, getGbifTaxonFromKey, getParentRank } from "../../VAL_Web_Utilities/js/fetchGbifSpecies.js";
@@ -63,7 +63,7 @@ export async function fetchOccSimpleCountByKey(taxonKey, fileConfig) {
     return cacheThrough(
         `occSimple.${fileConfig.dataConfig.atlasAbbrev}.${taxonKey}`,
         () => fetchOccSimpleCountByKeyFromGbif(taxonKey, fileConfig),
-        res => Number.isFinite(res.total)
+        res => Number.isFinite(res.total) || true === res.noMatch //no match is GBIF's answer too, not a refusal
     );
 }
 async function fetchOccSimpleCountByKeyFromGbif(taxonKey, fileConfig) {
@@ -72,6 +72,23 @@ async function fetchOccSimpleCountByKeyFromGbif(taxonKey, fileConfig) {
     let srch = `taxonKey=${nub ?? taxonKey}`;
     let subs = {keys:[], names:[]}; //getListSubTaxonKeys fills this object with arrays of values
     subs = await getDrillSubTaxonKeys(fileConfig, self, nub); //empty unless this taxon needs a drill-down - see gbifOccFacetCounts.js
+    /*
+        No backbone key, and no sub-taxon with one: GBIF's occurrences can't be counted for this taxon at all.
+        Querying taxonKey=<our list key> instead always answered 0 - occurrence taxonKeys are backbone keys -
+        which read as 'no records'. Say so instead: noMatch, total null, shown as unavailable. Eg. vt_species'
+        subfamilies, which the backbone lacks and which hold no genera in our list (Chironominae; 2026-12-10).
+        Not when the drill was refused as too big (skipped): that taxon may well have a count.
+        If the name lookup itself failed (GBIF refused it), we don't know yet: unavailable, total null, and not
+        cached - a 0 here would have been cached for the day.
+    */
+    if (!nub && !subs.keys.length && !subs.skipped) {
+        if (nubKeyAnswered(self)) {
+            console.log(`gbifOccSimpleCount=>fetchOccCountByKey(${taxonKey}): no GBIF match for`, self.scientificName, 'or any of its sub-taxa');
+            return {total: null, noMatch: true, nubKey: null, keys: [], names: [], search: '', arrQry: [], missed: 0};
+        }
+        console.log(`gbifOccSimpleCount=>fetchOccCountByKey(${taxonKey}): GBIF name lookup failed for`, self.scientificName);
+        return {total: null, nubKey: null, keys: [], names: [], search: `taxonKey=${taxonKey}`, arrQry: [], missed: 1};
+    }
     for (const key of subs.keys) {
         srch += `&taxonKey=${key}`; //add sub-nubKeys to searchTerm to be used by fetchAll
     }
